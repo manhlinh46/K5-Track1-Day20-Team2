@@ -3,7 +3,7 @@
 | | Họ tên | GitHub |
 |---|---|---|
 | Người 1 | Bùi Mạnh Linh |manhlinh46|
-| Người 2 | | |
+| Người 2 | Vũ Đức Thắng | VUDUCTHANG130604 |
 
 ## Ai làm phần nào
 
