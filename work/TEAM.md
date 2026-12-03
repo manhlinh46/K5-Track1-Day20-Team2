@@ -2,7 +2,7 @@
 
 | | Họ tên | GitHub |
 |---|---|---|
-| Người 1 | | |
+| Người 1 | Bùi Mạnh Linh |manhlinh46|
 | Người 2 | | |
 
 ## Ai làm phần nào
