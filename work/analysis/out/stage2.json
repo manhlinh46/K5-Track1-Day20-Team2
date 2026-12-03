@@ -1,0 +1,204 @@
+{
+ "N1": {
+  "none": {
+   "accounts": 2115,
+   "active": 598,
+   "pairs": 5029,
+   "completed": 2040,
+   "completion": 0.40564724597335455,
+   "ai_users": 180,
+   "ai_rate": 0.3010033444816054,
+   "top_msg_user": "HV11B9E8",
+   "top_msg_group": "dev",
+   "top_msg": 81,
+   "top_video_group": "AI20K Level 3-4"
+  },
+  "chosen": {
+   "accounts": 2089,
+   "active": 595,
+   "pairs": 4950,
+   "completed": 2033,
+   "completion": 0.4107070707070707,
+   "ai_users": 178,
+   "ai_rate": 0.2991596638655462,
+   "top_msg_user": "HV0C9965",
+   "top_msg_group": "AI20K Level 3-4",
+   "top_msg": 72,
+   "top_video_group": "AI20K Level 3-4"
+  },
+  "alt": {
+   "accounts": 2036,
+   "active": 588,
+   "pairs": 4930,
+   "completed": 2032,
+   "completion": 0.4121703853955375,
+   "ai_users": 175,
+   "ai_rate": 0.2976190476190476,
+   "top_msg_user": "HV0C9965",
+   "top_msg_group": "AI20K Level 3-4",
+   "top_msg": 72,
+   "top_video_group": "AI20K Level 3-4"
+  }
+ },
+ "N2": {
+  "A": 595,
+  "B": 683,
+  "C": 579,
+  "chat_no_session": 75,
+  "before_window_only": 88,
+  "A_share": 0.2848252752513164,
+  "B_share": 0.3269506941120153,
+  "ai": {
+   "A_self": 178,
+   "A_any": 208,
+   "B_self": 267,
+   "B_any": 297
+  }
+ },
+ "N3": {
+  "pairs": 4950,
+  "nodur_pairs": 31,
+  "chosen": [
+   2033,
+   0.4107070707070707
+  ],
+  "ended": [
+   1981,
+   0.4002020202020202
+  ],
+  "raw": [
+   2091,
+   0.4224242424242424
+  ],
+  "t80": [
+   2096,
+   0.42343434343434344
+  ],
+  "t95": [
+   1956,
+   0.39515151515151514
+  ],
+  "ended_but_lt90": 100,
+  "cov90_no_ended": 152,
+  "raw_over_100": 949,
+  "per_open": [
+   2147,
+   9673,
+   0.22195802749922464
+  ],
+  "viewers": 590,
+  "learners_any_complete": 197,
+  "learners_any_ended": 212
+ },
+ "N4": {
+  "openers": 115,
+  "writers": 27,
+  "reviewed": 25,
+  "rewrite": 17,
+  "writers_not_open": 0,
+  "accounts": 2089,
+  "active": 595,
+  "active_post": 317
+ },
+ "N5": {
+  "ret_sessions": 330,
+  "ret_days": 391,
+  "base": 595,
+  "more_days_than_sessions": 236,
+  "zero_sessions_but_learning": 16,
+  "multi_session_one_day": 28
+ },
+ "retention": {
+  "1": {
+   "base": 529,
+   "learn": 217,
+   "sess": 142
+  },
+  "2": {
+   "base": 503,
+   "learn": 167,
+   "sess": 96
+  },
+  "3": {
+   "base": 155,
+   "learn": 36,
+   "sess": 20
+  },
+  "ai20_1": {
+   "base": 426,
+   "learn": 205
+  },
+  "ai20_2": {
+   "base": 404,
+   "learn": 161
+  }
+ },
+ "activation": {
+  "base": 532,
+  "from_first": 175,
+  "from_created": 113
+ },
+ "north_star": {
+  "2026-10-05": {
+   "lessons": 0,
+   "active": 6
+  },
+  "2026-10-12": {
+   "lessons": 1,
+   "active": 77
+  },
+  "2026-10-19": {
+   "lessons": 0,
+   "active": 12
+  },
+  "2026-10-26": {
+   "lessons": 0,
+   "active": 10
+  },
+  "2026-11-02": {
+   "lessons": 5,
+   "active": 71
+  },
+  "2026-11-09": {
+   "lessons": 122,
+   "active": 393
+  },
+  "2026-11-16": {
+   "lessons": 115,
+   "active": 199
+  },
+  "2026-11-23": {
+   "lessons": 57,
+   "active": 242
+  },
+  "2026-11-30": {
+   "lessons": 5,
+   "active": 80
+  }
+ },
+ "north_star_alt_total": 548,
+ "guardrail": {
+  "lessons": 305,
+  "with_self": 96
+ },
+ "latency": {
+  "p50": 2437,
+  "p90": 4729,
+  "n": 1656
+ },
+ "breadth": {
+  "0": 326,
+  "1": 150,
+  "2": 105,
+  "3": 14
+ },
+ "days_per_week": {
+  "1": 615,
+  "2": 254,
+  "3": 106,
+  "4": 60,
+  "5": 32,
+  "6": 20,
+  "7": 3
+ }
+}
