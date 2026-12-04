@@ -1,0 +1,50 @@
+{
+  "active": 595,
+  "groups": [
+    {
+      "name": "Ghé qua",
+      "people": 404,
+      "median_days": 2.0,
+      "video_people": 70,
+      "videos_completed": 321,
+      "ai_people": 85,
+      "ai_typed": 360,
+      "ai_replies": 22,
+      "ai_reply_people": 10,
+      "note_eligible": 141,
+      "note_openers": 53,
+      "note_writers": 14,
+      "note_entries": 36
+    },
+    {
+      "name": "Học đều",
+      "people": 135,
+      "median_days": 6,
+      "video_people": 80,
+      "videos_completed": 1046,
+      "ai_people": 40,
+      "ai_typed": 85,
+      "ai_replies": 6,
+      "ai_reply_people": 6,
+      "note_eligible": 126,
+      "note_openers": 36,
+      "note_writers": 0,
+      "note_entries": 0
+    },
+    {
+      "name": "Học chủ động",
+      "people": 56,
+      "median_days": 7.0,
+      "video_people": 47,
+      "videos_completed": 666,
+      "ai_people": 53,
+      "ai_typed": 685,
+      "ai_replies": 140,
+      "ai_reply_people": 25,
+      "note_eligible": 50,
+      "note_openers": 26,
+      "note_writers": 13,
+      "note_entries": 67
+    }
+  ]
+}

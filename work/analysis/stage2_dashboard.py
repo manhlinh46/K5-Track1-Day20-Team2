@@ -159,7 +159,37 @@ funnel = bars([("hoạt động", 1.0, f"{nf['active_post']} người hoạt đ�
               ylab=f"% trên {nf['active_post']} người hoạt động từ 17/11")
 
 partC = '<p class="note">Điền ở Chặng 4.</p>'
-if Cp: partC = Cp["html"]
+if Cp:
+    def count_rate(count, total):
+        return f"{count}/{total} ({f1(count/total)})" if total else "—"
+
+    segment_rows = []
+    for group in Cp["groups"]:
+        people = group["people"]
+        video_mean = f'{group["videos_completed"]/people:.1f}'.replace(".", ",") if people else "—"
+        segment_rows.append(
+            f'<tr><th scope="row">{e(group["name"])}</th>'
+            f'<td>{count_rate(people, Cp["active"])}</td>'
+            f'<td>{count_rate(group["video_people"], people)}'
+            f'<div class="cd">{video_mean} video/người</div></td>'
+            f'<td>{count_rate(group["ai_people"], people)}'
+            f'<div class="cd">{group["ai_replies"]} lượt trả lời bạn học AI</div></td>'
+            f'<td>{count_rate(group["note_writers"], group["note_eligible"])}'
+            f'<div class="cd">{group["note_openers"]} người mở sổ</div></td></tr>'
+        )
+
+    partC = (
+        '<p class="note">Học đều cần ≥4 ngày hoạt động trải qua ≥2 tuần lịch. '
+        'Trong nhóm đạt nhịp này, học chủ động cần ≥5 tin tự viết, ≥2 lượt trả lời bạn học AI hoặc ≥1 ý trong sổ. '
+        'Ghé qua gồm những người chưa đạt nhịp này.</p>'
+        '<table class="segments"><thead><tr><th scope="col">Nhóm</th><th scope="col">Người hoạt động</th>'
+        '<th scope="col">Xem hết ≥1 video</th><th scope="col">Tự viết ≥1 tin cho AI</th>'
+        '<th scope="col">Viết ≥1 ý trong sổ</th></tr></thead>'
+        f'<tbody>{"".join(segment_rows)}</tbody></table>'
+        '<p class="note">Mẫu số video và AI là số người trong từng nhóm. '
+        'Mẫu số Sổ hiểu bài chỉ gồm người trong nhóm còn hoạt động từ 17/11. '
+        'Tin tự viết bỏ tin do nút sinh.</p>'
+    )
 
 pre = B["pre_class"]; pt = sum(pre.values())
 HTML = f"""<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>Preclass · Dashboard</title>
@@ -178,6 +208,7 @@ h1{{font-size:22px;margin:0 0 4px}} h2{{font-size:17px;margin:28px 0 4px}} h3{{f
 .q{{font-size:13px;color:{T2};margin-bottom:6px}} .tk{{font-size:11px;fill:{T2}}} .al{{font-size:11px;fill:{T2}}} .lb{{font-size:11.5px;fill:#191919}}
 .lg{{font-size:12px;color:{T2}}} .sw{{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 4px 0 10px;vertical-align:-1px}}
 .note{{font-size:12.5px;color:#333;line-height:1.45}} table{{border-collapse:collapse;font-size:12.5px}} td,th{{border-bottom:1px solid #eee;padding:4px 8px;text-align:right}} th:first-child,td:first-child{{text-align:left}}
+.segments{{width:100%}} .segments th,.segments td{{padding:9px 10px;vertical-align:top}}
 </style></head><body><div class="wrap">
 <h1>Preclass có giúp người học hiểu bài trước buổi lớp không?</h1>
 <div class="sub">Log 07/10–30/11/2026 (khoảng mọi file lõi đều ghi) · đã bỏ nhóm <b>dev</b> (5) và <b>labcoach-k3</b> (21) · {n(R['N2']['A'])} người hoạt động / {n(R['N1']['chosen']['accounts'])} tài khoản ({f1(R['N2']['A_share'])}) · tin bấm nút <b>không</b> tính là “dùng AI”</div>
