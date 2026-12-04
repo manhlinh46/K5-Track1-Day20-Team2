@@ -8,16 +8,16 @@
 
 | # | Metric | Định nghĩa | Tính từ file và cột nào | Output hay outcome | Vì sao chọn |
 |---|---|---|---|---|---|
-| 1 | **North Star · Bài học xong / người / tuần** | Một "bài học xong" là một cặp người × ngày học mà người đó **xem hết** (luật N3) ít nhất 50% số video có độ dài của ngày học đó. Chia cho số người có hành vi học trong tuần (theo tuần lịch, bắt đầu từ thứ Hai) | `04`: `video_segments_flushed.cac_doan_da_xem`, `video`, `video_opened.thoi_diem_vn`; `03`: `ngay_hoc`, `do_dai_giay` | Outcome (gần) | Bám thẳng vào core action ở Chặng 1: "học xong bài của ngày học N". Đây là đơn vị theo nhịp khoá học. Bài xong thì gần với "đến lớp đã nắm bài" hơn là số lượt mở |
+| 1 | **North Star · Bài đạt ngưỡng video / người / tuần** | Tính một cặp người × ngày học khi người đó lần đầu **xem hết** (luật N3) ít nhất 50% số video có độ dài của bài. Tính vào tuần đạt ngưỡng, chia cho số người có hành vi học trong tuần lịch bắt đầu thứ Hai. | `04`: `ma_hv`, `video`, `cac_doan_da_xem` và `thoi_diem_vn` tại `video_segments_flushed`; `03`: `ngay_hoc`, `do_dai_giay` | Outcome (gần) | Đo tiến độ xem trong core action Chặng 1. Chỉ số canh chừng theo dõi thêm việc tự xử lý ý. Dữ liệu vẫn thiếu kết quả hiểu bài và giờ lớp thực tế. |
 | 2 | **Activation trong 7 ngày** | Xem hết ít nhất 1 video trong 7 ngày kể từ **lần học đầu tiên**. Mẫu số: người hoạt động có lần học đầu tiên trước 24/11 (để đủ 7 ngày theo dõi) | `04` (như trên); mốc bắt đầu = dấu vết học sớm nhất ở `04`/`05`/`07`/`08` | Outcome (gần) | Lần đầu người học thật sự nhận nội dung, chứ không chỉ mở app. Không lấy ngày tạo tài khoản làm mốc vì tài khoản được tạo hàng loạt (xem phần Activation bên dưới) |
 | 3 | **Retention tuần 1** (đủ 6 thành phần, xem bên dưới) | % người có hành vi học ở tuần lịch ngay sau tuần học đầu tiên | `04`, `05`, `07`, `08`: `ma_hv`, `thoi_diem_vn` | Outcome | Nhịp ở Chặng 1 là theo tuần khoá học, không theo ngày |
 | 4 | **Engagement · độ rộng** | % người hoạt động dùng **có giá trị** từ 2 tính năng trở lên: xem hết ≥1 video, gửi ≥1 tin tự viết cho AI, viết ≥1 ý trong sổ | `04`; `05.cau_hoc_vien_viet` (bỏ câu do nút sinh ra); `07.ma_hv` | Output | Chọn **độ rộng** thay cho số tin hay số phút, vì hai góc kia dễ bị thổi phồng (tin bấm nút, video chạy ở tab khác). Kết quả: **20,0%** (119/595); 326 người (55%) không dùng tính năng nào có giá trị. Tần suất được báo kèm: 56% tuần có học chỉ học 1 ngày (615/1.090 cặp người × tuần) |
 | 5 | **Video · Tỷ lệ xem hết** | Cặp người × video có phần thật sự phát (gộp đoạn trùng, cắt trong [0, độ dài]) ≥90% độ dài / cặp người × video đã mở | `04`: `cac_doan_da_xem`, `video_opened`; `03.do_dai_giay` | Outcome (gần) | Metric của tính năng video. Luật chọn ở N3 |
 | 6 | **Trợ giảng AI · % dùng (tự viết)** | Người gửi ≥1 tin **tự viết** (không tính câu "giải thích giúp mình đoạn này…" và "Vì sao mình chọn sai câu này?") / người hoạt động | `05`: `ma_hv`, `cau_hoc_vien_viet`, `thoi_diem_vn` | Output | Metric của tính năng AI. Đây là output, nên đọc kèm H1 và nhãn A ở Chặng 3 (mức chủ động) |
 | 7 | **Sổ hiểu bài · % viết** | Người viết ≥1 ý / người hoạt động từ 17/11 | `07.ma_hv`; mẫu số từ mọi file, chỉ tính từ 17/11 | Outcome (gần) | Viết lại ý bằng lời mình là hành vi gần với "hiểu bài" nhất mà log ghi được. Luật chọn ở N4 |
-| 8 | **Canh chừng · Bài xong có tự xử lý ý** | % bài học xong (metric 1) mà trong **cùng ngày học** người đó có ≥1 tin tự viết cho AI hoặc ≥1 ý trong sổ | `04` + `05` (`ngay_hoc`, tin tự viết) + `07` (`ngay_hoc`) | Outcome (canh chừng) | Nếu đội sản phẩm đẩy North Star bằng cách cắt ngắn video hay tự chuyển video, "bài xong" sẽ tăng mà người học có thể chỉ để video chạy. Chỉ số này sẽ tụt nếu học trở nên thụ động. Kèm thêm: độ trễ AI p90 = 4,7 giây (không để tăng khi đẩy dùng AI) |
+| 8 | **Canh chừng · Bài đạt ngưỡng có tự xử lý ý** | % bài đạt ngưỡng video (metric 1) mà trong **cùng ngày học** người đó có ≥1 tin tự viết cho AI hoặc ≥1 ý trong sổ | `04` + `05` (`ngay_hoc`, tin tự viết) + `07` (`ngay_hoc`) | Outcome (canh chừng) | Theo dõi phần tự xử lý ý nếu đội sản phẩm đẩy North Star bằng cách cắt ngắn hoặc tự chuyển video. Kèm thêm độ trễ AI p90 là 4,7 giây. |
 
-**Activation:** sự kiện bắt đầu = **dấu vết học đầu tiên** (mở video, gửi tin, thao tác sổ) trong khoảng 07/10–30/11 · sự kiện activation = **xem hết (≥90% phát thật) ít nhất 1 video** · khung thời gian = **7 ngày**. Kết quả: **175/532 = 32,9%**. Nếu lấy ngày tạo tài khoản làm mốc thì chỉ còn 113/532 = 21,2%. Mốc đó sai vì 721 tài khoản AI20K Level 3-4 được tạo cùng ngày 05/11, trong khi nhiều người tới 09/11 mới học. Nhiều tài khoản K4 tạo ngày 10/09 mà tháng 10 mới học, nên với họ 7 ngày đã trôi qua trước khi họ bắt đầu.
+**Activation.** Mốc bắt đầu là **dấu vết học đầu tiên** ở 04, 05, 07 hoặc 08 trong khoảng 07/10–30/11. Người học được tính khi trong **7 ngày** có một video lần đầu đạt độ phủ phát ≥90%, theo thời điểm hệ thống ghi đoạn phát đạt ngưỡng. Kết quả là **164/532 (30,8%)**. Dùng ngày tạo tài khoản trên cùng mẫu cho **87/532 (16,4%)**. Có 721 tài khoản AI20K Level 3-4 được tạo cùng ngày 05/11, trong khi nhiều người tới 09/11 mới học.
 
 **Retention (6 thành phần):**
 1. **Ai:** người hoạt động sau khi lọc N1 (bỏ `dev`, `labcoach-k3`), trong khoảng 07/10–30/11.
@@ -29,7 +29,7 @@
 
 Kết quả: **tuần 1 = 217/529 = 41,0%** · tuần 2 = 167/503 = 33,2% · riêng lớp AI20K Level 3-4: tuần 1 = 48,1%, tuần 2 = 39,9%.
 
-**North Star:** bài học xong / người / tuần · **Chỉ báo sớm:** activation trong 7 ngày (người chưa từng xem hết video nào thì chưa thể có bài học xong) · **Chỉ số canh chừng:** % bài xong có tự xử lý ý (31,5%), kèm độ trễ AI p90.
+**North Star** đo bài đạt ngưỡng video / người / tuần. **Chỉ báo sớm** là activation trong 7 ngày. **Chỉ số canh chừng** có **96/305 (31,5%)** bài đạt ngưỡng kèm một tin tự viết hoặc một ý trong sổ, theo cùng mã ngày học. Mốc North Star là lần ghi mà video vừa đạt ngưỡng làm tổng số video xem hết chạm 50% số video có độ dài của bài.
 
 ## Ba giả thuyết
 1. **H1:** Người học **tự viết** ít nhất 1 tin cho trợ giảng AI thì **xem hết nhiều video hơn và quay lại tuần sau nhiều hơn**, vì AI gỡ chỗ vướng nên họ học tiếp được.
@@ -97,7 +97,7 @@ Khớp **10 / 10**. Không có cặp nào lệch, nhưng có bốn cặp đáng 
 
 ## Đối chiếu với AI (Bước 4)
 
-**Công cụ:** _(ghi tên công cụ và model)_, chế độ không lấy dữ liệu để huấn luyện · **Đính kèm:** `01_learners.csv`, `03_videos.csv`, `04_video_events.csv`, `05_tutor_chat.csv`, `docs/data-dictionary.md` · **Cách hỏi:** xem [`analysis/ai_check_prompt.md`](analysis/ai_check_prompt.md). Vòng 1 hỏi nguyên văn hai câu trong đề, không gợi ý gì. Vòng 2 hỏi tiếp cách tính (tử số, mẫu số, luật, lọc, khoảng thời gian, tin bấm nút).
+**Công cụ.** Hai lượt trả lời dùng Claude theo nhật ký của nhóm. Phiên bản model cụ thể chưa được lưu. Nhóm ghi nhận dùng chế độ không lấy dữ liệu để huấn luyện. Vòng 1 hỏi nguyên văn hai câu trong đề cùng file 01, 03, 04, 05 và từ điển dữ liệu. Vòng 2 hỏi tiếp cách tính, gồm tử số, mẫu số, quy tắc lọc, khoảng thời gian và tin bấm nút. [Nhật ký dùng AI](AI_SUPPORT_LOG.md)
 
 ### Vòng 1 · Câu trả lời của AI (nguyên văn)
 
@@ -257,15 +257,15 @@ Khớp **10 / 10**. Không có cặp nào lệch, nhưng có bốn cặp đáng 
 
 ## Dashboard (Bước 5)
 
-**Ảnh dashboard:** [`dashboard/dashboard.png`](dashboard/dashboard.png) · **Nguồn:** [`dashboard/dashboard.html`](dashboard/dashboard.html). File HTML chỉ chứa số đã tổng hợp; biểu đồ chấm chỉ có ngày học và vị trí giây của mỗi tin, không có chữ người học.
+Dashboard dùng dữ liệu tổng hợp. Biểu đồ chat gộp vị trí gửi tin thành các khoảng 30 giây theo bài và loại tin. [Ảnh dashboard](dashboard/dashboard.png) · [Nguồn dashboard](dashboard/dashboard.html)
 
 ### A. Tổng quan (tối đa 6 thẻ)
 
 | Thẻ | Con số | Định nghĩa | Mẫu số | Output hay outcome |
 |---|---|---|---|---|
-| North Star · Bài học xong / người / tuần | **0,58** (tuần 16/11) · so với 0,31 (09/11) và 0,24 (23/11) | Người × ngày học xem hết ≥50% số video của ngày đó | Người có hành vi học trong tuần (199 người tuần 16/11) | Outcome (gần) |
+| North Star · Bài đạt ngưỡng video / người / tuần | **0,60** (tuần 16/11) · so với 0,31 (09/11) và 0,24 (23/11) | 120 cặp người × ngày học lần đầu đạt ngưỡng xem hết ≥50% video có độ dài trong tuần 16/11 | 199 người có hành vi học trong tuần 16/11 | Outcome (gần) |
 | Xem hết video | **41,1%** · so với luật `video_ended` 40,0%; chỉ tính cặp đã bấm phát: 69,0% | Phát thật (gộp trùng) ≥90% độ dài | 4.950 cặp người × video đã mở | Outcome (gần) |
-| Activation trong 7 ngày | **32,9%** · so với 21,2% nếu tính từ ngày tạo tài khoản | Xem hết ≥1 video trong 7 ngày từ lần học đầu | 532 người hoạt động đủ 7 ngày theo dõi | Outcome (gần) |
+| Activation trong 7 ngày | **30,8%** · so với 16,4% nếu tính từ ngày tạo tài khoản | 164 người có ≥1 video đạt ngưỡng phát 90% trong 7 ngày từ lần học đầu | 532 người có dấu vết học và đủ 7 ngày theo dõi | Outcome (gần) |
 | Retention tuần 1 | **41,0%** · tuần 2: 33,2%; theo phiên: 26,8% | Có hành vi học ở tuần ngay sau tuần học đầu | 529 người có tuần đầu ≤ 16/11 | Outcome |
 | Dùng trợ giảng AI (tự viết) | **29,9%** · kể cả bấm nút 35,0% | ≥1 tin tự viết, **không** tính tin bấm nút | 595 người hoạt động | Output |
 | Viết Sổ hiểu bài | **8,5%** · mở sổ 36,3% | Viết ≥1 ý chính | 317 người hoạt động từ 17/11 | Outcome (gần) |
@@ -273,18 +273,20 @@ Khớp **10 / 10**. Không có cặp nào lệch, nhưng có bốn cặp đáng 
 Không thẻ nào đo trực tiếp "hiểu bài", vì log không ghi kết quả câu hỏi bật lên (xem Chặng 1). Bốn thẻ đánh dấu "Outcome (gần)" là dấu vết gần nhất với việc người học **nhận được nội dung** hoặc **tự diễn đạt lại**.
 
 ### B. Theo tính năng
-- **Video:** đường "còn đang phát tới mốc x%" cho thấy chỗ tụt lớn nhất là **trước giây đầu tiên**: 2.005/4.950 cặp (40,5%) mở video mà không phát giây nào. Đã bấm phát thì 69% xem tới cuối, và đường gần như phẳng. Tỷ lệ xem hết giảm mạnh theo độ dài video (chỉ tính cặp đã bấm phát): dưới 3 phút 87% · 3–5 phút 75% · 5–7 phút 48% · từ 7 phút 20%.
-- **Trợ giảng AI:** biểu đồ chấm theo ngày học × giây trong video, xanh là tự viết, cam là bấm nút (526/1.656 tin = 31,8%). Tin tự viết dồn ở **ngày học 1** (334 tin) và ở **đầu video**: một phần tư số tin gửi trong 8 giây đầu, trung vị ở giây 125. Từ ngày học 10 trở đi gần như không ai hỏi. Giờ cao điểm là 9h, 14h–15h và 22h. 316 tin không có vị trí.
+- **Video.** Có **2.005/4.950 cặp (40,5%)** mở video mà chưa phát giây nào. Biểu đồ theo mốc xa nhất đã phát, kể cả khi tua. Tỷ lệ xem hết tính riêng bằng độ phủ phát gộp trùng. Trong số cặp có phát, **69,0%** đạt độ phủ ≥90%. Tỷ lệ này là 87% ở video dưới 3 phút, 75% ở 3–5 phút, 48% ở 5–7 phút và 20% từ 7 phút.
+- **Trợ giảng AI.** Biểu đồ tổng hợp tin theo bài và khoảng 30 giây trong video. Tin bấm nút chiếm **526/1.656 (31,8%)**. Bài 1 có 334 tin tự viết. Trong các tin tự viết có vị trí, một phần tư được gửi trong 8 giây đầu và trung vị ở giây 125. Có 316 tin thiếu vị trí để vẽ.
 - **Sổ hiểu bài:** từ 17/11, mỗi ngày có khoảng 4–11 người mở sổ, riêng 27/11 có 45 người. Phễu: 317 người hoạt động → 115 mở sổ (36%) → 27 viết (9%) → 17 viết lại sau nhận xét (5%). Trong 27 người viết, 25 người thuộc AI20K Level 3-4.
 
-### C. Phân nhóm người dùng (điền ở Chặng 4)
+### C. Phân nhóm người dùng
+
+Phần C so sánh ba tính năng giữa 404 người ghé qua, 135 người học đều và 56 người học chủ động. [Định nghĩa và số liệu Chặng 4](4-segments.md#1-định-nghĩa-nhóm)
 
 ### Ba insight
 
 | # | Điều thấy (có số) | Vì sao có thể như vậy | Nên làm gì hoặc kiểm gì tiếp |
 |---|---|---|---|
 | 1 | **40,5% cặp người × video (2.005/4.950) mở video mà không phát giây nào.** Đã bấm phát thì 69% xem hết. Video từ 7 phút chỉ 20% xem hết, so với 87% ở video dưới 3 phút (**H2 đúng**) | (a) Người học bấm qua danh sách để xem trước có gì. (b) Có thể `video_opened` được ghi khi trình phát chỉ được nạp (lướt qua phần, chuyển phần), chưa phải khi người học bấm phát. Cặp 4 trong phần kiểm tay chỉ có đúng một dòng `video_opened`. (c) Video dài vượt quá khoảng thời gian người học có trong một lần vào app | Hỏi đội kỹ thuật khi nào `video_opened` được bắn. Nếu cần, thêm sự kiện `video_play_started` để tách "mở" và "bấm phát". Thử cắt các video từ 7 phút thành nhiều đoạn dưới 5 phút, rồi so tỷ lệ xem hết |
-| 2 | **Chỉ 13,5% lần mở bài N đầu tiên diễn ra trước ngày đỉnh của bài N trong nhóm lớp**; 41,0% đúng ngày đỉnh, 45,5% sau đó (2.018 cặp người × bài) | Người học dùng Preclass **trong hoặc sau** buổi lớp (học bù) nhiều hơn là học **trước**, trái với định vị của sản phẩm. Cũng có thể "ngày đỉnh" chính là ngày học, và đỉnh 9h là giờ lên lớp | Xin lịch buổi lớp thật để xác nhận. Nếu đúng, thử nhắc học trước vào khung 22h–23h tối hôm trước (khung đã có sẵn người học), rồi đo % bài được mở trước ngày học |
+| 2 | **13,5%** lần mở bài N đầu tiên diễn ra trước ngày đỉnh của bài N trong nhóm lớp. Có 41,0% đúng ngày đỉnh và 45,5% sau đó, trên 2.018 cặp người × bài. | Các lượt mở lần đầu tập trung vào hoặc sau ngày đỉnh. Cần lịch lớp thực tế để biết bao nhiêu người chuẩn bị trước và bao nhiêu người học bù. | Ghép giờ lớp thực tế với mốc mở và mốc đạt ngưỡng, rồi dùng kết quả để chọn thời điểm nhắc học. |
 | 3 | **H1 (chưa đủ để kết luận nhân quả):** người tự viết ≥1 tin cho AI có retention tuần 1 **63,2%** (98/155) so với **31,9%** (119/373) ở người không viết, và xem hết trung bình 7,5 so với 1,7 video. Chỉ so người có ≥3 ngày học thì vẫn là 10,8 so với 4,1 video. **H3 không được ủng hộ:** người viết sổ học lại vào ngày sau 59% (16/27), người chỉ mở sổ 63% (55/88) | H1: người chăm thì làm mọi thứ nhiều hơn, nên dùng AI có thể là **dấu hiệu** của người chăm chứ chưa chắc là **nguyên nhân**. H3: mẫu quá nhỏ (27 người) và sổ mới ra 13 ngày | H1: so trong cùng nhóm hoạt động ở Chặng 4, và đọc nhãn A (Chặng 3) để xem người dùng AI có hỏi sâu thật không. Muốn biết nhân quả thì cần thí nghiệm: ví dụ bật Ducky hỏi ngược ở một nửa số bài. H3: đo lại sau 4 tuần |
 
 **Giả thuyết ở Bước 1 được kiểm:** H1 **có tương quan mạnh, chưa đủ data để nói nhân quả** · H2 **đúng** · H3 **sai hoặc chưa đủ data** (n=27, chênh lệch đi ngược chiều dự đoán).

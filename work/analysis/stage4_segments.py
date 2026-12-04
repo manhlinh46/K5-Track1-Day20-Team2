@@ -19,10 +19,40 @@ from common import (
 
 
 PROFILES = ("HV2F457E", "HV2CCF09", "HVFE6ABE", "HV7136A2")
+WEEK = timedelta(days=7)
+
+
+def week_start(day):
+    return day - timedelta(days=day.weekday())
 
 
 def completed_video(pair):
     return bool(pair["dur"] and pair["uniq"] / pair["dur"] >= COMPLETE_THRESHOLD)
+
+
+def first_week_retention(data, active, chat):
+    learning_days = defaultdict(set)
+    for user, timestamp, _ in traces(data, active, WIN_START, WIN_END, ("V", "C", "NE", "NV")):
+        learning_days[user].add(timestamp.date())
+    typed_weeks = {
+        (row["ma_hv"], week_start(row["t"].date())) for row in chat if not row["btn"]
+    }
+    result = {
+        days: {exposure: {"people": 0, "returned": 0} for exposure in ("typed", "no_typed")}
+        for days in ("one_day", "two_plus_days")
+    }
+    for user, dates in learning_days.items():
+        first = week_start(min(dates))
+        following = first + WEEK
+        if first < WIN_START or following + timedelta(days=6) > WIN_END:
+            continue
+        first_days = sum(day < following for day in dates)
+        activity = "two_plus_days" if first_days >= 2 else "one_day"
+        exposure = "typed" if (user, first) in typed_weeks else "no_typed"
+        totals = result[activity][exposure]
+        totals["people"] += 1
+        totals["returned"] += any(following <= day < following + WEEK for day in dates)
+    return result
 
 
 def analyze(data):
@@ -35,10 +65,7 @@ def analyze(data):
     def in_window(row, start=WIN_START):
         return row["ma_hv"] in active and start <= row["t"].date() <= WIN_END
 
-    weeks = {
-        user: {day - timedelta(days=day.weekday()) for day in dates}
-        for user, dates in days.items()
-    }
+    weeks = {user: {week_start(day) for day in dates} for user, dates in days.items()}
     regular = {user for user in active if len(days[user]) >= 4 and len(weeks[user]) >= 2}
     chat = [row for row in data["C"] if in_window(row)]
     typed = Counter(row["ma_hv"] for row in chat if not row["btn"])
@@ -57,9 +84,16 @@ def analyze(data):
     for row in notes:
         reviews[row["ma_hv"]] += int(row["so_lan_nho_nhan_xet"] or 0)
     post_launch = {user for user, dates in days.items() if max(dates) >= NOTEBOOK_LAUNCH}
-    pairs = pair_coverage([row for row in data["V"] if in_window(row)], data["VID"])
-    completes = Counter(user for (user, _), pair in pairs.items() if completed_video(pair))
+    video = [row for row in data["V"] if in_window(row)]
+    pairs = pair_coverage(video, data["VID"])
+    completed_pairs = {key for key, pair in pairs.items() if completed_video(pair)}
+    completes = Counter(user for user, _ in completed_pairs)
     pro = {user for user in regular if typed[user] >= 5 or replies[user] >= 2 or entries[user] >= 1}
+    tab_switch_pairs = {
+        (row["ma_hv"], row["video"]) for row in video
+        if row["su_kien"] == "video_segments_flushed"
+        and (row["ly_do_ghi"] == "hidden" or int(row["so_lan_chuyen_tab"] or 0) > 0)
+    }
 
     def metrics(group):
         return {
@@ -90,6 +124,12 @@ def analyze(data):
             pair["ended"] and bool(pair["dur"]) and not completed_video(pair)
             for (user, _), pair in pairs.items() if user in pro
         ),
+        "pro_completed_pairs_with_tab_switch": sum(
+            user in pro for user, _ in completed_pairs & tab_switch_pairs
+        ),
+        "pro_people_completed_without_tab_switch": len({
+            user for user, _ in completed_pairs - tab_switch_pairs if user in pro
+        }),
     }
     comparison = {
         "typed": metrics({user for user in regular if typed[user]}),
@@ -131,8 +171,15 @@ def analyze(data):
             "review_requests": reviews[user],
             "notebook_events": Counter(row["su_kien"] for row in notebook_events),
         }
-    return {"active": len(active), "groups": groups, "all": metrics(active),
-            "audit": audit, "regular_comparison": comparison, "profiles": profiles}
+    return {
+        "active": len(active),
+        "groups": groups,
+        "all": metrics(active),
+        "audit": audit,
+        "regular_comparison": comparison,
+        "first_week_retention": first_week_retention(data, active, chat),
+        "profiles": profiles,
+    }
 
 
 if __name__ == "__main__":

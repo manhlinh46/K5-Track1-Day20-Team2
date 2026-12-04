@@ -12,7 +12,9 @@ Phạm vi gồm **595 người hoạt động từ 07/10 đến 30/11/2026**, th
 
 Ngưỡng 4 ngày qua 2 tuần đòi hỏi có hoạt động ở tuần khác. Các ngưỡng chat đòi hỏi lặp lại hành vi, còn một ý đã lưu đủ để tính dùng sổ vì Sổ hiểu bài chỉ xuất hiện từ 17/11. Chỉ tính tin tự viết theo hai mẫu nút của Chặng 2. Lượt trả lời bạn học AI có `kieu=reply`, `kenh=video_discussion_reply` và bỏ tin mẫu nút.
 
-**Kiểm tra tài khoản và dấu vết.** Đã loại `dev` và `labcoach-k3` theo `01.nhom_lop`. Cả 56 pro user đều có nhóm lớp, gồm 53 ở AI20K Level 3-4, hai ở 3B và một ở 3A. Có một người chỉ gửi tin bấm nút và đủ điều kiện nhờ viết sổ. Trong nhóm pro có 22 cặp người × video phát tín hiệu kết thúc nhưng độ phủ phần đã phát dưới 90%. Những cặp này bị loại khỏi số xem hết. Log ghi phần video đã phát, còn sự chú ý của người học chưa đo được.
+**Kiểm tra tài khoản.** Đã loại `dev` và `labcoach-k3` theo `01.nhom_lop`. Cả 56 pro user đều có nhóm lớp, gồm 53 ở AI20K Level 3-4, hai ở 3B và một ở 3A. Có một người chỉ gửi tin bấm nút và đủ điều kiện nhờ viết sổ.
+
+**Kiểm tra tín hiệu xem video.** Luật 90% loại 22 cặp của nhóm pro đã báo đến cuối nhưng phát chưa đủ. Trong 666 cặp đạt luật xem hết, **417 cặp** có ít nhất một lần ghi `hidden` hoặc có bộ đếm chuyển tab dương. Nếu bỏ toàn bộ các cặp có dấu vết chuyển tab, còn **35/56 pro user (62,5%)** có ≥1 video xem hết, so với **47/56 (83,9%)** theo luật chính. Đây là cách lọc nghiêm ngặt để kiểm độ nhạy. Người học có thể đã quay lại xem sau khi chuyển tab. Log không đo thời gian chú ý.
 
 ## 2. So sánh ba tính năng
 
@@ -35,7 +37,7 @@ Chọn người có nhiều tin tự viết nhất, người có nhiều lượt
 | `HVFE6ABE` | 15 ngày qua 3 tuần, dấu vết nhiều nhất lúc 06–11h. Xem hết 53/57 video có dấu vết. Viết 19 ý, nhờ nhận xét 29 lần và bấm nghe lại 10 lần. Chat nhiều ở bài 1 và 7, trung vị 178 giây trên 45 tin có mốc. | Có 28 tin bấm nút, kể cả hỏi vì sao chọn sai và giải thích slide. Trong phần tự viết, có ví dụ đối chiếu và câu hỏi đào sâu. **9/51** tin hỏi sâu hoặc nêu ý riêng. | Người 2 |
 | `HV7136A2` | 8 ngày qua 2 tuần, dấu vết chủ yếu lúc 06–17h. Xem hết 11/19 video có dấu vết. Viết 7 ý, nhờ nhận xét 13 lần và bấm nghe lại 4 lần. Tin chat ở bài 1 và 4, trung vị 115 giây trên 9 tin có mốc. | Dùng ví dụ cụ thể để giải thích cách viết yêu cầu và hỏi cách phân biệt các khái niệm. Có một lượt nhờ AI trả lời hộ. **4/13** tin hỏi sâu hoặc nêu ý riêng. | Người 2 |
 
-Giờ cao điểm trong bảng tính theo số dấu vết. Bốn hồ sơ được chọn có chủ đích để xem các cách dùng khác nhau trong nhóm, nên tỷ lệ từ bốn người chỉ mô tả các hồ sơ này.
+Giờ cao điểm trong bảng tính theo số dấu vết. Tin chat cuối thấy trong bản xuất lần lượt là `T02133` ở bài 1, giây 302; `T01441` ở bài 8, thiếu mốc giây; `T01877` ở bài 1, giây 70; và `T01216` ở bài 4, giây 53. Các mốc này cho biết trao đổi kết thúc ở đâu trong log. Chúng chưa cho biết người học dừng xem tại giây nào. Bốn hồ sơ được chọn có chủ đích để xem các cách dùng khác nhau trong nhóm.
 
 Hai người viết sổ dùng nó để diễn giải lại bài. Chẳng hạn, `HV7136A2` tự đặt ví dụ cho vòng lặp dự đoán token. Ở ý về mốc kiến thức, bản lưu của `HVFE6ABE` còn lẫn mốc dữ liệu huấn luyện với giới hạn token đầu ra. File 07 giữ bản cuối và số lần nhờ nhận xét, nên chưa thấy được người học đã sửa ý nào giữa các lần.
 
@@ -49,7 +51,7 @@ Hai người viết sổ dùng nó để diễn giải lại bài. Chẳng hạn
 | `HV7136A2` | 0 | 0 | 1 | 2 | 6 | 1 | 3 | 13 |
 | **Tổng** | **8** | **10** | **30** | **30** | **47** | **7** | **19** | **151** |
 
-Có **26/151 tin (17,2%)** hỏi sâu hoặc nêu ý riêng. EmbeddingGemma 2 chạy cục bộ theo V2 của Chặng 3 để tạo nhãn ban đầu. Codex rà theo nội dung và lượt trước, điều chỉnh 75 nhãn. Ví dụ `T01441` có lý do và đối chiếu cụ thể cho việc gửi email nên được đổi từ `coc_loc` sang `neu_y_rieng`. Kết quả rà do Codex lập, và hai cặp hồ sơ ở bảng trên là phần phân công để hai thành viên tự đối chiếu. [CSV nhãn theo mã tin](analysis/stage4-pro-user-labels.csv)
+Có **26/151 tin (17,2%)** hỏi sâu hoặc nêu ý riêng. Khi bỏ 30 tin do nút sinh, mẫu số còn 121 tin và tỷ lệ là **26/121 (21,5%)**. EmbeddingGemma 2 chạy cục bộ theo V2 của Chặng 3 để tạo nhãn ban đầu. Codex rà theo nội dung và lượt trước, điều chỉnh 75 nhãn. Ví dụ `T01441` có lý do và đối chiếu cụ thể cho việc gửi email nên được đổi từ `coc_loc` sang `neu_y_rieng`. Kết quả rà do Codex lập. Hai thành viên cần tự đọc và đối chiếu theo phân công trong bảng. [CSV nhãn theo mã tin](analysis/stage4-pro-user-labels.csv)
 
 ### Chấm 5 phản hồi AI cho mỗi người
 
@@ -66,9 +68,18 @@ Tổng cộng **15/20** phản hồi bám đúng ý và rõ, **3/20** trả lờ
 
 ## 4. So với số đông và insight
 
-**So với số đông.** Có 47/56 pro user xem hết ít nhất một video (83,9%), so với 150/539 ở hai nhóm còn lại (27,8%). Số video xem hết là chỉ số ngoài quy tắc chia nhóm. Để kiểm lại H1 trong nhóm có cùng ngưỡng nhịp, lấy 191 người đạt ≥4 ngày qua ≥2 tuần. Trong đó, người tự viết cho AI xem hết trung bình **12,9 video (1.199/93)**, còn người không tự viết xem hết **5,2 video (513/98)**. Kết quả là tương quan quan sát được trên cùng kỳ, có thể chịu ảnh hưởng của mức độ học sẵn có. Tỷ lệ dùng AI và viết sổ ở nhóm pro cần đọc cùng định nghĩa nhóm vì hai hành vi này được dùng khi phân nhóm.
+**So với số đông.** Có 47/56 pro user xem hết ít nhất một video (83,9%), so với 150/539 ở hai nhóm còn lại (27,8%). Số video xem hết là chỉ số ngoài quy tắc chia nhóm. Trong 191 người đạt ≥4 ngày qua ≥2 tuần, người tự viết cho AI xem hết trung bình **12,9 video (1.199/93)**, còn người không tự viết xem hết **5,2 video (513/98)**. Vì cả hai hành vi được đếm trên cùng kỳ, phép so này chưa xác định tin nhắn đến trước hay sau lúc xem hết video. Tỷ lệ dùng AI và viết sổ theo nhóm chịu ảnh hưởng trực tiếp của quy tắc chia nhóm.
 
-1. **Lời hỏi ngược cụ thể tạo cơ hội cho người học giải thích bằng ví dụ của họ.** Ở `HV2CCF09`, `T01004` so sánh hệ quả của tra đơn và hoàn phí sau câu gợi mở của Ducky. Ở `HV7136A2`, `T01210` giải thích thông tin còn thiếu trong một yêu cầu mua đồ, rồi `T01211` thử viết một yêu cầu cụ thể. Trên toàn bộ kỳ, 25/56 pro user có trả lời bạn học AI, và hành vi này cũng có ở 16/539 người còn lại. Các ví dụ cho thấy cách đặt câu gợi mở có thể thử với người học khác.
+**Kiểm H1 theo thứ tự thời gian.** Chia 523 người theo việc có tự viết cho AI trong tuần đầu quan sát thấy hành vi học. Đo quay lại ở tuần kế tiếp bằng ít nhất một dấu vết từ 04, 05, 07 hoặc 08. Chỉ giữ người có đủ cả hai tuần lịch trong khoảng dữ liệu.
+
+| Số ngày có hành vi học ở tuần đầu | Tự viết cho AI trong tuần đầu | Không tự viết trong tuần đầu |
+|---|---:|---:|
+| 1 ngày | 11/33 quay lại (33,3%) | 79/249 (31,7%) |
+| ≥2 ngày | 45/70 quay lại (64,3%) | 81/171 (47,4%) |
+
+Chênh lệch quay lại tập trung ở những người đã có ít nhất hai ngày học trong tuần đầu. Việc có tự viết vẫn có thể phản ánh mức độ học sẵn có, kể cả trong cùng nhóm số ngày.
+
+1. **Hai người đã dùng ví dụ hoặc so sánh sau câu hỏi ngược của bạn học AI.** Ở `HV2CCF09`, `T01004` so sánh hệ quả của tra đơn và hoàn phí sau câu gợi mở của Ducky. Ở `HV7136A2`, `T01210` giải thích thông tin còn thiếu trong một yêu cầu mua đồ, rồi `T01211` thử viết một yêu cầu cụ thể. Trên toàn bộ kỳ, 25/56 pro user có trả lời bạn học AI và hành vi này cũng có ở 16/539 người còn lại. Chênh lệch đó chịu ảnh hưởng của cách chọn pro user. Hai ví dụ là căn cứ để thử kiểu câu hỏi này với người học khác.
 2. **Người học có thể nêu câu hỏi đúng chủ đề mà phản hồi vẫn bám nhầm ngữ cảnh.** Ở `HVFE6ABE`, `T01707` hỏi cách tính confusion matrix nhưng AI tiếp tục đáp câu trắc nghiệm của lượt trước. Ở `HV7136A2`, `T01018` hỏi về RLHF nhưng AI lấy đoạn liên quan đến giới hạn token làm căn cứ và dừng lại. Cả hai đều là câu tự viết. Phần chấm 20 câu cho thấy kiểu lỗi này tồn tại ở nhiều người trong mẫu, còn tần suất ở hai nhóm còn lại chưa đo.
 
 **Đề xuất cho sản phẩm.** Thử thí điểm một câu hỏi ngược tại điểm khó của bài. Ducky yêu cầu người học nêu lý do hoặc ví dụ, Snoop phản hồi dựa trên đoạn bài liên quan đến câu hỏi. Khi ngữ cảnh thiếu, cho người học xác nhận ý đang hỏi hoặc chuyển đến đoạn phù hợp.
@@ -83,8 +94,8 @@ Tổng cộng **15/20** phản hồi bám đúng ý và rõ, **3/20** trả lờ
 |---|---|---|
 | **13,5%** | Lần đầu mở bài diễn ra trước ngày có nhiều người mở bài lần đầu nhất trong nhóm lớp. Đây là mốc ước tính trong log. | 272/2.018 cặp người × bài, chỉ xét bài có ≥10 người mở trong nhóm lớp. |
 | **29,9%** | Người hoạt động có ≥1 tin tự viết gửi AI, bỏ tin mẫu nút. | 178/595 người hoạt động từ 07/10 đến 30/11. |
-| **12,9 so với 5,2 video/người** | Số video xem hết trung bình trong nhóm đạt cùng ngưỡng nhịp, chia theo việc có tự viết cho AI. | 1.199 video trên 93 người có tự viết, và 513 video trên 98 người không tự viết. |
+| **64,3% so với 47,4%** | Tỷ lệ có hành vi học ở tuần kế tiếp, trong số người đã học ≥2 ngày ở tuần đầu. So theo việc tự viết cho AI trong tuần đầu. | 45/70 người có tự viết và 81/171 người không tự viết, với đủ hai tuần lịch để quan sát. |
 
-**Đề xuất.** Thử câu hỏi ngược kèm phản hồi theo đúng đoạn bài ở một nửa số buổi học được phân ngẫu nhiên. So kết quả câu kiểm tra hiểu ý của hai nhóm trước khi quyết định mở rộng.
+**Đề xuất.** Phân ngẫu nhiên người học trong cùng bài vào hai nhóm. Một nhóm có câu hỏi ngược kèm phản hồi bám đoạn bài, nhóm còn lại dùng trải nghiệm hiện tại. Cho cả hai làm cùng câu kiểm tra hiểu ý trước giờ lớp để đánh giá việc mở rộng.
 
 **Tracking còn thiếu.** Sự kiện nộp câu kiểm tra hiểu ý có kết quả chấm và giờ lớp thực tế để xác định phần hiểu bài xảy ra trước buổi học.

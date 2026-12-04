@@ -17,15 +17,15 @@ w9, w16, w23 = (ns[k] for k in ("2026-11-09", "2026-11-16", "2026-11-23"))
 r1 = R["retention"]["1"]; a = R["activation"]; n3 = R["N3"]; ai = R["N2"]["ai"]; n4 = R["N4"]; g = R["guardrail"]
 started = n3["pairs"] - B["no_play_pairs"]
 cards = [
- ("North Star · Bài học xong / người / tuần", f"{w16['lessons']/w16['active']:.2f}".replace(".", ","),
-  f"Tuần 09/11: {w9['lessons']/w9['active']:.2f} · 16/11: {w16['lessons']/w16['active']:.2f} · 23/11: {w23['lessons']/w23['active']:.2f}".replace(".", ","),
-  "Bài học xong = người × ngày học xem hết ≥50% số video của ngày đó. Mẫu số: người có hành vi học trong tuần", "Outcome (gần)",
-  f"Canh chừng: chỉ {f1(g['with_self']/g['lessons'])} bài xong có kèm tự viết với AI hoặc viết sổ"),
+ ("North Star · Bài đạt ngưỡng video / người / tuần", f"{w16['lessons']/w16['active']:.2f}".replace(".", ","),
+  f"Tuần 16/11: {w16['lessons']}/{w16['active']} · tuần 09/11: {w9['lessons']/w9['active']:.2f} · tuần 23/11: {w23['lessons']/w23['active']:.2f}".replace(".", ","),
+  "Tính bài ở tuần người học lần đầu xem hết ≥50% số video có độ dài của bài. Mẫu số: người có hành vi học trong tuần", "Outcome (gần)",
+  f"Canh chừng: {g['with_self']}/{g['lessons']} ({f1(g['with_self']/g['lessons'])}) bài đạt ngưỡng kèm tin tự viết hoặc ý trong sổ"),
  ("Xem hết video", f1(n3["chosen"][0] / n3["pairs"]), f"{n(n3['chosen'][0])} / {n(n3['pairs'])} cặp người×video · nếu chỉ tính cặp đã bấm phát: {f1(n3['chosen'][0]/started)}",
   "Phần thật sự phát (gộp đoạn trùng) ≥90% độ dài. Mẫu số: cặp người×video đã mở", "Outcome (gần)",
   f"Luật “có video_ended”: {f1(n3['ended'][1])} · {n(n3['ended_but_lt90'])} cặp có ended mà phát <90%"),
  ("Activation trong 7 ngày", f1(a["from_first"] / a["base"]), f"{a['from_first']} / {a['base']} người · nếu tính từ ngày tạo tài khoản: {f1(a['from_created']/a['base'])}",
-  "Xem hết ≥1 video trong 7 ngày kể từ lần học đầu tiên. Mẫu số: người hoạt động có đủ 7 ngày theo dõi", "Outcome (gần)", ""),
+  "Độ phủ phát lần đầu đạt ≥90% ở ít nhất 1 video trong 7 ngày từ lần học đầu. Mẫu số: người có dấu vết học và đủ 7 ngày theo dõi", "Outcome (gần)", ""),
  ("Học lại tuần kế tiếp (retention tuần 1)", f1(r1["learn"] / r1["base"]), f"{r1['learn']} / {r1['base']} người · tuần 2: {f1(R['retention']['2']['learn']/R['retention']['2']['base'])}",
   "Có hành vi học (video, chat, sổ) ở tuần lịch ngay sau tuần học đầu tiên. Mẫu số: người có tuần đầu ≤ 16/11", "Outcome",
   f"Nếu đếm theo phiên 02: {f1(r1['sess']/r1['base'])}"),
@@ -65,10 +65,11 @@ def chart_dropoff():
     body = [f'<polyline fill="none" stroke="{BLUE}" stroke-width="2" points="{" ".join(f"{x:.1f},{y:.1f}" for x, y in pts)}"/>']
     body.append(f'<circle cx="{X(0)}" cy="{Y(1)}" r="4" fill="{BLUE}" stroke="#fff" stroke-width="2"><title>Đã mở: {base} cặp (100%)</title></circle>')
     for x, c in zip(xs, ns_):
-        body.append(f'<circle cx="{X(x):.1f}" cy="{Y(c/base):.1f}" r="8" fill="transparent"><title>Phát tới {x}% độ dài: {c} cặp ({c/base:.0%})</title></circle>')
+        threshold = "có phát" if x == 0 else f"phát tới ít nhất {min(x, 99.5):g}% độ dài"
+        body.append(f'<circle cx="{X(x):.1f}" cy="{Y(c/base):.1f}" r="8" fill="transparent"><title>{threshold}: {c} cặp ({f1(c/base)})</title></circle>')
     body.append(f'<text x="{X(0)+8}" y="{Y(1)+4}" class="lb">mở video: 100%</text>')
-    body.append(f'<text x="{X(0)+8}" y="{Y(ns_[0]/base)-10}" class="lb">bấm phát: {ns_[0]/base:.0%}</text>')
-    body.append(f'<text x="{X(100)-4}" y="{Y(ns_[-1]/base)+18}" class="lb" text-anchor="end">phát tới cuối: {ns_[-1]/base:.0%}</text>')
+    body.append(f'<text x="{X(0)+8}" y="{Y(ns_[0]/base)-10}" class="lb">có phát: {f1(ns_[0]/base)}</text>')
+    body.append(f'<text x="{X(100)-4}" y="{Y(ns_[-1]/base)+18}" class="lb" text-anchor="end">phát gần cuối: {f1(ns_[-1]/base)}</text>')
     yt = [(Y(p), f"{int(p*100)}%") for p in (0, .25, .5, .75, 1)]
     xt = [(X(x), f"{x}%") for x in (0, 25, 50, 75, 100)]
     return frame(W, H, m, xt, yt, "", "", body, "vị trí trong video (% độ dài)", "% cặp người×video đã mở")
@@ -114,17 +115,23 @@ def chart_chat_depth():
         f'{bars(items, W=555, H=170, color=AQUA, fmt=f1, vmax=ceiling)}</div>'
     )
 
-# B2 · scatter AI
+# B2 · số tin theo nhóm 30 giây trong video
 def chart_ai():
     W, H, m = 560, 310, (46, 16, 34, 40); l, r_, t, b = m
-    days = sorted({d["y"] for d in B["ai_scatter"]})
+    bins = B["ai_position_bins"]
+    days = sorted({d["day"] for d in bins})
     XM = 600
     X = lambda x: l + min(x, XM) / XM * (W - l - r_)
-    Y = lambda d: t + days.index(d) / (len(days) - 1) * (H - t - b - 8)
+    Y = lambda d: t + days.index(d) / max(1, len(days) - 1) * (H - t - b - 8)
     body = []
-    for d in sorted(B["ai_scatter"], key=lambda d: d["btn"], reverse=True):
-        c = ORANGE if d["btn"] else BLUE
-        body.append(f'<circle cx="{X(d["x"]):.1f}" cy="{Y(d["y"]):.1f}" r="3" fill="{c}" fill-opacity=".45"><title>Ngày học {d["y"]}, giây {d["x"]:.0f} · {"bấm nút" if d["btn"] else "tự viết"}</title></circle>')
+    biggest = max((d["count"] for d in bins), default=1)
+    for d in bins:
+        c = ORANGE if d["button"] else BLUE
+        second = d["second"]
+        time_bin = f"{second}–{second + 29} giây" if second < XM else "từ 600 giây"
+        x = X(second + 15) + (4 if d["button"] else -4)
+        radius = 2 + 8 * (d["count"] / biggest) ** 0.5
+        body.append(f'<circle cx="{x:.1f}" cy="{Y(d["day"]):.1f}" r="{radius:.1f}" fill="{c}" fill-opacity=".65"><title>Ngày học {d["day"]}, {time_bin} · {d["count"]} tin {"bấm nút" if d["button"] else "tự viết"}</title></circle>')
     yt = [(Y(d), f"N{d}") for d in days]
     xt = [(X(x), f"{x}s" if x < XM else "≥600s") for x in (0, 150, 300, 450, 600)]
     return frame(W, H, m, xt, yt, "", "", body, "vị trí trong video khi gửi tin (giây)", "ngày học")
@@ -219,10 +226,10 @@ h1{{font-size:22px;margin:0 0 4px}} h2{{font-size:17px;margin:28px 0 4px}} h3{{f
 <div class="panel"><h3>Video · Người học bỏ dở ở đâu?</h3>
 <div class="two"><div><div class="q">Trong các cặp người×video đã mở, bao nhiêu % còn phát tới mốc x% độ dài</div>{chart_dropoff()}</div>
 <div><div class="q">Video càng dài, càng ít người xem hết (chỉ tính cặp đã bấm phát)</div>{chart_length()}
-<p class="note"><b>Đọc:</b> chỗ tụt lớn nhất là <b>trước giây đầu tiên</b>: {n(B['no_play_pairs'])}/{n(n3['pairs'])} cặp ({f1(B['no_play_pairs']/n3['pairs'])}) mở video mà không phát giây nào. Đã bấm phát thì phần lớn xem tới cuối ({f1(n3['chosen'][0]/started)}). Video ≥7 phút chỉ {f1(B['H2']['≥7 phút'][0]/B['H2']['≥7 phút'][1])} xem hết.</p></div></div></div>
+<p class="note"><b>Đọc:</b> {n(B['no_play_pairs'])}/{n(n3['pairs'])} cặp ({f1(B['no_play_pairs']/n3['pairs'])}) mở video mà không phát giây nào. Đường bên trái đo mốc xa nhất đã phát, kể cả trường hợp tua. Trong các cặp có phát, {f1(n3['chosen'][0]/started)} đạt độ phủ ≥90%. Video ≥7 phút có {f1(B['H2']['≥7 phút'][0]/B['H2']['≥7 phút'][1])} đạt luật này.</p></div></div></div>
 
 <div class="panel" style="margin-top:12px"><h3>Trợ giảng AI · Người học hỏi lúc nào, ở đoạn nào của bài?</h3>
-<div class="two"><div><div class="q">Mỗi chấm là một tin. <span class="sw" style="background:{BLUE}"></span>tự viết <span class="sw" style="background:{ORANGE}"></span>bấm nút ({B['ai_msgs']['btn']}/{B['ai_msgs']['total']} tin = {f1(B['ai_msgs']['btn']/B['ai_msgs']['total'])})</div>{chart_ai()}</div>
+<div class="two"><div><div class="q">Chấm lớn hơn ứng với nhiều tin hơn trong khoảng 30 giây. <span class="sw" style="background:{BLUE}"></span>tự viết <span class="sw" style="background:{ORANGE}"></span>bấm nút ({B['ai_msgs']['btn']}/{B['ai_msgs']['total']} tin)</div>{chart_ai()}</div>
 <div><div class="q">Giờ trong ngày (tin tự viết)</div>{chart_hours()}
 <p class="note"><b>Đọc:</b> tin tự viết dồn ở <b>ngày học 1</b> ({B['ai_by_day'].get('1',0)} tin) và ở <b>đầu video</b>: một phần tư số tin gửi trong 8 giây đầu, trung vị ở giây {B['ai_pos_self_quartiles'][1]:.0f}. Từ ngày học 10 trở đi gần như không ai hỏi. Giờ cao điểm 9h và 14h–15h. {B['ai_scatter_missing']} tin không có vị trí, không vẽ được. Cột video ở file 05 không nối được với mã video ở file 04, nên trục là giây, không phải %.</p></div></div>{chart_chat_depth()}</div>
 

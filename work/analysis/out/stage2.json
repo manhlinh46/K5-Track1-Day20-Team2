@@ -135,8 +135,8 @@
  },
  "activation": {
   "base": 532,
-  "from_first": 175,
-  "from_created": 113
+  "from_first": 164,
+  "from_created": 87
  },
  "north_star": {
   "2026-10-05": {
@@ -156,15 +156,15 @@
    "active": 10
   },
   "2026-11-02": {
-   "lessons": 5,
+   "lessons": 3,
    "active": 71
   },
   "2026-11-09": {
-   "lessons": 122,
+   "lessons": 120,
    "active": 393
   },
   "2026-11-16": {
-   "lessons": 115,
+   "lessons": 120,
    "active": 199
   },
   "2026-11-23": {
@@ -172,7 +172,7 @@
    "active": 242
   },
   "2026-11-30": {
-   "lessons": 5,
+   "lessons": 4,
    "active": 80
   }
  },

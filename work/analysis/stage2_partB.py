@@ -13,14 +13,15 @@ pc = {k: p for k, p in pair_coverage([r for r in V if r["t"].date() >= WIN_START
 comp = lambda p: p["uniq"] / p["dur"] >= COMPLETE_THRESHOLD
 B = {}
 
-# ---- Video: đường "còn đang xem" theo % độ dài -----------------------------
+# ---- Video: mốc xa nhất đã phát trong video -------------------------------
 pts = list(range(0, 101, 5))
-def still(p, x):
-    pos = min(x, 99.5) / 100 * p["dur"]
-    return any(a <= pos <= b for a, b in merge(p["segs"]))
-curve = [sum(still(p, x) for p in pc.values()) for x in pts]
-B["dropoff"] = dict(x=pts, n=curve, base=len(pc))
 started = [p for p in pc.values() if p["uniq"] > 0]
+furthest = [
+    max(min(end, p["dur"]) for start, end in p["segs"] if min(end, p["dur"]) > max(start, 0)) / p["dur"]
+    for p in started
+]
+curve = [sum(position >= min(x, 99.5) / 100 for position in furthest) for x in pts]
+B["dropoff"] = dict(x=pts, n=curve, base=len(pc))
 B["no_play_pairs"] = len(pc) - len(started)
 print("dropoff (% cặp đã phát tới mốc):", [f"{x}:{n/len(pc):.0%}" for x, n in zip(pts, curve)])
 print(f"cặp mở mà không phát giây nào: {len(pc)-len(started)}/{len(pc)}")
@@ -44,9 +45,14 @@ for (u, v), p in pc.items():
 B["by_day"] = {n: [a, b, len(s)] for n, (a, b, s) in sorted(byd.items())}
 
 # ---- Trợ giảng AI: dùng ở đâu, lúc nào -------------------------------------
-msgs = [r for r in C if r["ma_hv"] in act and r["t"].date() >= WIN_START]
+msgs = [r for r in C if r["ma_hv"] in act and WIN_START <= r["t"].date() <= WIN_END]
 sc = [dict(x=float(r["vi_tri_trong_video_giay"]), y=int(r["ngay_hoc"]), btn=r["btn"]) for r in msgs if r["vi_tri_trong_video_giay"] and r["ngay_hoc"]]
-B["ai_scatter"] = sc
+B["ai_position_bins"] = [
+    {"day": day, "second": second, "button": button, "count": count}
+    for (day, second, button), count in sorted(Counter(
+        (r["y"], max(0, min(600, int(r["x"] // 30) * 30)), r["btn"]) for r in sc
+    ).items())
+]
 B["ai_scatter_missing"] = len(msgs) - len(sc)
 B["ai_msgs"] = dict(total=len(msgs), btn=sum(r["btn"] for r in msgs))
 hrs = [[0, 0] for _ in range(24)]

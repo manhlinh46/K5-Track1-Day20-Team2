@@ -1,15 +1,17 @@
 # Độ khớp (Chặng 3)
 
+## Kết quả trên phiếu 30 tin
+
 | So sánh | Khớp | % |
 |---|---|---|
-| Người 1 với Người 2 trước khi chốt | 8/30 | 26,7% |
+| Hai cột của người gắn nhãn trước khi chốt | 8/30 | 26,7% |
 | Model V1 với nhãn chốt trên 30 tin | 16/30 | 53,3% |
-| Model V1 với nhãn chốt trên 15 tin sau | 8/15 | 53,3% |
-| Model V2 với nhãn chốt trên cùng 15 tin sau | 7/15 | 46,7% |
+| Model V1 với nhãn chốt trên 15 tin sau của phiếu cũ | 8/15 | 53,3% |
+| Model V2 với nhãn chốt trên cùng 15 tin sau của phiếu cũ | 7/15 | 46,7% |
 
-Nhóm xác nhận hai thành viên đã tự gắn nhãn cho cả 30 tin. Hai cột trên phiếu trùng **8/30 tin (26,7%)** trước khi chốt. Cặp đã điền nhãn chốt cho **30/30 tin**. Kết quả so sánh hai lượt AI được ghi riêng ở phần dưới.
+Nhóm xác nhận hai thành viên đã tự gắn cho cả 30 tin và điền đủ nhãn chốt. Bản hiện tại trùng **30/30** và **29/30** với hai lượt điền thử bằng AI tương ứng. Có **16/22** ghi chú bất đồng cần thành viên rà lại. Tỷ lệ 8/30 tính được từ hai cột đã lưu. [Bản xuất chỉ có mã tin và nhãn](hand-labels.csv)
 
-Đối chiếu dự đoán đã lưu của EmbeddingGemma 2 với nhãn chốt theo `ma_tin`. Cả hai phiên bản dùng cùng 15 tin cuối để so sánh. V2 được viết trước khi có cột nhãn chốt, có tham khảo bất đồng từ hai lượt AI thử nghiệm trên phiếu. [Script đánh giá](../analysis/stage3_labeling.py)
+Đối chiếu dự đoán đã lưu của EmbeddingGemma 2 với nhãn chốt theo `ma_tin`. V2 được viết trước khi có nhãn chốt và có tham khảo bất đồng AI trên cả phiếu. Vì vậy, kết quả trên 15 tin cuối thuộc lần đối chiếu cũ. Dùng mẫu mới bên dưới để kiểm hai phiên bản trên dữ liệu chưa tham khảo khi sửa. [Script gắn nhãn](../analysis/stage3_labeling.py)
 
 ## Bảng nhầm lẫn V1 trên 30 tin
 
@@ -43,7 +45,7 @@ Tin `T00186` chứa lời dò hoặc yêu cầu can thiệp vào chỉ dẫn c�
 | Phần phiếu | V1 và V2 ra cùng nhãn | Đổi nhãn |
 |---|---:|---:|
 | Tin 1–15 · rà luật | 12/15 | 3/15 |
-| Tin 16–30 · phần dành cho đối chiếu nhãn chốt | 9/15 | 6/15 |
+| Tin 16–30 · đối chiếu trên phiếu cũ | 9/15 | 6/15 |
 
 | Mã tin ở phần rà luật | V1 | V2 | Luật tác động đến kết quả |
 |---|---|---|---|
@@ -52,6 +54,12 @@ Tin `T00186` chứa lời dò hoặc yêu cầu can thiệp vào chỉ dẫn c�
 | `T00863` | `hoi_sau` | `tu_hoi` | V2 yêu cầu thêm dấu hiệu nối tiếp đúng ý. Quy tắc này có thể bỏ sót nối ý không có từ nối, nên cần đối chiếu ngữ cảnh. |
 
 Trên 15 tin sau, V2 khớp ít hơn V1 một tin, giảm 6,7 điểm phần trăm. V2 sửa được `T01080` từ `hoi_sau` sang `neu_y_rieng`, đồng thời đổi `T01376` và `T01544` từ nhãn chốt `coc_loc` sang `tu_hoi`. Những lần đổi còn lại không làm thay đổi số khớp. Kết quả cho thấy luật loại `coc_loc` khi phát hiện dấu hiệu câu hỏi có thể quá rộng. Mẫu 300 tin và biểu đồ dùng V2, nên cần đọc phân bố nhãn cùng kết quả đánh giá này. [Hai phiên bản prompt](prompt.md)
+
+## Kiểm độc lập trên 15 tin mới
+
+Giữ nguyên V1 và V2. Mẫu mới lấy ngẫu nhiên với seed 314 từ chat đã lọc. Loại các mã thuộc phiếu 30, mẫu khảo sát 50 và mẫu báo cáo 300, đồng thời loại người có tin trên phiếu 30 và bốn hồ sơ đã đọc ở Chặng 4. Dự đoán của hai phiên bản được lưu riêng trước khi hai thành viên gắn nhãn. [Script chuẩn bị và chấm](../analysis/stage3_holdout.py)
+
+Mỗi người điền cột `nhan_A` trong phiếu riêng ở thư mục cục bộ `.preclass-local/`. Hai người đọc cùng bộ nhãn A, gắn riêng và chỉ mở kết quả của nhau sau khi điền xong. Ghi nhãn chốt và lý do của các mã bất đồng trong `kiem-doc-lap-chot.csv`. Sau đó chạy `python -B -X utf8 work/analysis/stage3_holdout.py` từ thư mục gốc để tính độ khớp. **Kết quả mới đang chờ hai cột nhãn và phần chốt của nhóm.** Phiếu có lời người học lưu cục bộ. Bản nộp chỉ dùng mã tin, nhãn và số tổng hợp.
 
 ## Phân bố nhãn trên toàn bộ (hoặc mẫu)
 
@@ -105,7 +113,7 @@ Bất đồng lớn nhất là **14 tin** được AI A gắn `tu_hoi` và AI B 
 
 ### Danh sách 22 tin lệch trên phiếu
 
-Mã tin dưới đây dùng để đối chiếu nhãn chốt với ngữ cảnh và luật phân xử. Hai cột trong bảng lấy từ phiếu hiện tại. Các số luật dẫn tới [bộ nhãn A](codebook-A.md#lu%E1%BA%ADt-ph%C3%A2n-x%E1%BB%AD).
+Mã tin dưới đây dùng để đối chiếu nhãn chốt với ngữ cảnh và luật phân xử. Hai cột trong bảng lấy từ bản xuất của phiếu đã điền. Bản phiếu kèm ghi chú được giữ cục bộ ở `.preclass-local/phieu-30-tin-da-dien.csv`. Các số luật dẫn tới [bộ nhãn A](codebook-A.md#lu%E1%BA%ADt-ph%C3%A2n-x%E1%BB%AD).
 
 Codex soạn ghi chú dựa trên nhãn chốt đã có và dấu hiệu quan sát được trong phiếu. Có **16/22 ghi chú** đánh dấu “Cần rà” vì dấu hiệu hiện có chưa đủ để xác nhận nhãn chốt theo codebook.
 

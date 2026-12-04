@@ -2,7 +2,7 @@
 Chạy: python stage2_metrics.py   → in bảng và ghi out/stage2.json (chỉ số tổng hợp, không có chữ người học)."""
 import json, os, statistics
 from collections import Counter, defaultdict
-from datetime import timedelta, date
+from datetime import timedelta, date, datetime
 from common import *
 
 data = load()
@@ -10,6 +10,23 @@ L, S, VID, V, C, A, NE, NV = (data[k] for k in ("L", "S", "VID", "V", "C", "A", 
 R = {}
 def wk(d): return d - timedelta(days=d.weekday())
 LEARN = ("V", "C", "NE", "NV")  # hành vi "học" (bỏ 02 = chỉ mở app, bỏ 06 = AI tự nói)
+
+
+def video_completion_times(video, pairs):
+    """Thời điểm flush đầu tiên mà phần đã phát đạt ngưỡng N3."""
+    segments = defaultdict(list)
+    completed = {}
+    for row in sorted(video, key=lambda row: row["t"]):
+        key = row["ma_hv"], row["video"]
+        if (key not in pairs or key in completed or row["su_kien"] != "video_segments_flushed"
+                or not row["cac_doan_da_xem"]):
+            continue
+        duration = pairs[key]["dur"]
+        segments[key].extend(parse_segments(row["cac_doan_da_xem"]))
+        if covered(segments[key], duration) >= COMPLETE_THRESHOLD * duration:
+            completed[key] = row["t"]
+    return completed
+
 
 # ============ N1 · Lọc tài khoản ==========================================
 def active_set(users, start=WIN_START, end=WIN_END, files=("S", "V", "C", "A", "NE", "NV")):
@@ -63,7 +80,8 @@ print(f"  → % dùng trợ giảng AI: A tự viết {pct(len(ai_A), len(actA))
 
 # ============ N3 · Xem hết =================================================
 print("\n== N3 · Xem hết")
-pcall = pair_coverage([r for r in V if r["t"].date() >= WIN_START], VID, actA)
+video_window = [r for r in V if WIN_START <= r["t"].date() <= WIN_END]
+pcall = pair_coverage(video_window, VID, actA)
 pc = {k: p for k, p in pcall.items() if p["dur"]}
 nodur = len(pcall) - len(pc)
 def rate(f): n = sum(1 for p in pc.values() if f(p)); return n, n / len(pc)
@@ -160,48 +178,49 @@ for k in (1, 2):
 # ============ Activation ==================================================
 print("\n== Activation")
 first_learn = {u: min(t for uu, t, k in traces(data, {u}, WIN_START, WIN_END, LEARN)) for u in first_w}
+video_completed_at = video_completion_times(video_window, pc)
 comp_times = defaultdict(list)
-for k, p in pc.items():
-    if p["uniq"] / p["dur"] >= .9 and p["first"]: comp_times[k[0]].append(p["first"])
+for (user, _), completed_at in video_completed_at.items():
+    comp_times[user].append(completed_at)
 def activated(u, start, days=7):
     return any(start <= t <= start + timedelta(days=days) for t in comp_times[u])
 base_act = [u for u in first_learn if first_learn[u].date() + timedelta(days=7) <= WIN_END]
 a1 = sum(activated(u, first_learn[u]) for u in base_act)
-from datetime import datetime as _dt
-a2 = sum(activated(u, _dt.strptime(L[u]["ngay_tao_tai_khoan"], "%Y-%m-%d")) for u in base_act)
+a2 = sum(activated(u, datetime.fromisoformat(L[u]["ngay_tao_tai_khoan"])) for u in base_act)
 R["activation"] = dict(base=len(base_act), from_first=a1, from_created=a2)
 print(f"  CHỌN mốc = lần học đầu tiên, xem hết ≥1 video trong 7 ngày: {a1}/{len(base_act)} = {pct(a1, len(base_act))}")
 print(f"  BỎ   mốc = ngày tạo tài khoản, cùng luật:                    {a2}/{len(base_act)} = {pct(a2, len(base_act))}")
 
-# ============ North Star: bài học xong ====================================
-print("\n== North Star · bài học xong (người × ngày học có ≥50% video có độ dài của ngày đó được xem hết)")
+# ============ North Star: bài đạt ngưỡng video ============================
+print("\n== North Star · bài đạt ngưỡng video (người × ngày học xem hết ≥50% video có độ dài)")
 nvid = Counter(int(v["ngay_hoc"]) for v in VID.values() if v["do_dai_giay"])
-done = defaultdict(set); ctime = {}
-for k, p in pc.items():
-    if p["uniq"] / p["dur"] >= .9:
-        done[(k[0], p["ngay_hoc"])].add(k[1])
+done = defaultdict(list)
+for (user, video), completed_at in video_completed_at.items():
+    done[(user, pc[(user, video)]["ngay_hoc"])].append(completed_at)
 lessons = {}
-for (u, n), vs in done.items():
-    if len(vs) / nvid[n] >= .5:
-        ts_ = [pc[(u, v)]["first"] for v in vs]
-        lessons[(u, n)] = max(ts_)  # bài xong khi video thứ ... (xấp xỉ: lần mở muộn nhất trong các video đã xong)
+for (user, lesson), timestamps in done.items():
+    required = (nvid[lesson] + 1) // 2
+    if len(timestamps) >= required:
+        lessons[(user, lesson)] = sorted(timestamps)[required - 1]
 weekly = Counter(wk(t.date()) for t in lessons.values())
 wact = defaultdict(set)
 for u, ds in ldays.items():
     for d in ds: wact[wk(d)].add(u)
 R["north_star"] = {str(w): dict(lessons=weekly[w], active=len(wact[w])) for w in sorted(wact)}
-print(f"  tổng bài học xong: {len(lessons)} (người×ngày học có ≥1 video xem hết: {len(done)})")
+print(f"  tổng bài đạt ngưỡng: {len(lessons)} (người×ngày học có ≥1 video xem hết: {len(done)})")
 for w in sorted(wact):
-    print(f"   tuần {w}: {weekly[w]:>4} bài xong | {len(wact[w]):>3} người học | {weekly[w]/len(wact[w]):.2f} bài/người")
+    print(f"   tuần {w}: {weekly[w]:>4} bài đạt ngưỡng | {len(wact[w]):>3} người học | {weekly[w]/len(wact[w]):.2f} bài/người")
 # phương án bỏ: chỉ cần 1 video xem hết
 R["north_star_alt_total"] = len(done)
 
 # ============ Guardrail: bài xong có tự xử lý ý ==========================
 self_days = defaultdict(set)  # (u, ngay_hoc) có tin tự viết hoặc viết sổ
 for r in C:
-    if r["ma_hv"] in actA and not r["btn"] and r["ngay_hoc"]: self_days[(r["ma_hv"], int(r["ngay_hoc"]))].add(1)
+    if r["ma_hv"] in actA and WIN_START <= r["t"].date() <= WIN_END and not r["btn"] and r["ngay_hoc"]:
+        self_days[(r["ma_hv"], int(r["ngay_hoc"]))].add(1)
 for r in NE:
-    if r["ma_hv"] in actA and r["ngay_hoc"]: self_days[(r["ma_hv"], int(r["ngay_hoc"]))].add(2)
+    if r["ma_hv"] in actA and WIN_START <= r["t"].date() <= WIN_END and r["ngay_hoc"]:
+        self_days[(r["ma_hv"], int(r["ngay_hoc"]))].add(2)
 g = sum(1 for k in lessons if k in self_days)
 R["guardrail"] = dict(lessons=len(lessons), with_self=g)
 print(f"\n== Canh chừng · bài học xong có kèm tự xử lý ý (tin tự viết hoặc viết sổ cùng ngày học): {g}/{len(lessons)} = {pct(g, len(lessons))}")

@@ -34,4 +34,4 @@ V2 giữ nguyên vai trò, các dạng đầu vào và định dạng đầu ra.
 4. Chỉ xét `neu_y_rieng` khi có dấu hiệu của lý do, ví dụ, so sánh hoặc phản biện. Với câu trả lời ngắn có ngữ cảnh, ưu tiên `dap_ngan`.
 5. Giữ nguyên cách chấm B. Các luật về quiz, điều hướng lớp và đối thoại được xét trước điểm tương đồng.
 
-Mẫu 300 tin dùng V2. Phiếu 30 dùng thứ tự sẵn có, 15 tin đầu để rà luật và 15 tin sau để so cả hai phiên bản với nhãn chốt của nhóm. Trên cùng 15 tin sau, V1 khớp **8 tin** và V2 khớp **7 tin**. Hai dự đoán được lưu từ trước khi nhóm điền nhãn chốt. [Kết quả đánh giá](agreement.md)
+Mẫu 300 tin dùng V2. Trên 15 tin cuối của phiếu 30, V1 khớp **8 tin** và V2 khớp **7 tin**. V2 có tham khảo bất đồng AI trên cả phiếu trong lần sửa. Để chấm độc lập, giữ nguyên V1 và V2, dùng 15 tin mới đã chọn trước và ghép với nhãn chốt sau khi cả hai thành viên gắn riêng. [Kết quả và cách kiểm](agreement.md)

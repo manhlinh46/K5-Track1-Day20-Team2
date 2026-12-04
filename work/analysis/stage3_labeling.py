@@ -162,7 +162,7 @@ def confusion(reference, predicted):
     return {a: {b: sum(x == a and y == b for x, y in zip(reference, predicted)) for b in A} for a in A}
 
 
-def main(model_dir):
+def load_encoder(model_dir):
     os.environ["HF_HUB_OFFLINE"] = "1"
     os.environ["TRANSFORMERS_OFFLINE"] = "1"
     os.environ["HF_HUB_DISABLE_TELEMETRY"] = "1"
@@ -171,13 +171,19 @@ def main(model_dir):
 
     torch.set_num_threads(min(6, os.cpu_count() or 1))
     model = SentenceTransformer(str(model_dir), device="cpu", local_files_only=True, trust_remote_code=False)
-    chat, hand, exploratory, sample = build_inputs()
-    messages = hand + exploratory + sample
-    a_examples, b_examples = prototypes(A), prototypes(B)
 
     def encode(texts):
         return model.encode(texts, batch_size=12, normalize_embeddings=True,
                             convert_to_tensor=True, show_progress_bar=False)
+
+    return encode
+
+
+def main(model_dir):
+    encode = load_encoder(model_dir)
+    chat, hand, exploratory, sample = build_inputs()
+    messages = hand + exploratory + sample
+    a_examples, b_examples = prototypes(A), prototypes(B)
 
     print(f"Encoding {len(messages)} messages from three separate sets", flush=True)
     direct = encode([f"Tin người học: {r['cau_hoc_vien_viet']}" for r in messages])
@@ -193,7 +199,9 @@ def main(model_dir):
         writer.writerow(("ma_tin", "nhan_A", "nhan_B"))
         writer.writerows((r["ma_tin"], a, b) for r, a, b in zip(sample, a2[sample_start:], needs[sample_start:]))
 
-    closed = [r["nhan_chot"].strip() for r in hand]
+    with (WORK / "3-labeling" / "hand-labels.csv").open(encoding="utf-8-sig", newline="") as file:
+        submitted = {r["ma_tin"]: r["nhan_chot"].strip() for r in csv.DictReader(file)}
+    closed = [submitted.get(r["ma_tin"], "") for r in hand]
     results = {
         "eligible_chat": len(chat),
         "eligible_chat_authors": len({r["ma_hv"] for r in chat}),
@@ -204,7 +212,7 @@ def main(model_dir):
             for label in B
         },
         "hand": [
-            {"id": r["ma_tin"], "v1": a1[i], "v2": a2[i], "stage": "review" if i < 15 else "holdout"}
+            {"id": r["ma_tin"], "v1": a1[i], "v2": a2[i], "stage": "review" if i < 15 else "later_rows"}
             for i, r in enumerate(hand)
         ],
         "reference_filled": sum(bool(label) for label in closed),
@@ -213,8 +221,8 @@ def main(model_dir):
         results["reference"] = {
             "v1_matrix": confusion(closed, a1[:30]),
             "v1_matches": sum(x == y for x, y in zip(closed, a1[:30])),
-            "holdout_v1_matches": sum(x == y for x, y in zip(closed[15:30], a1[15:30])),
-            "holdout_v2_matches": sum(x == y for x, y in zip(closed[15:30], a2[15:30])),
+            "later_rows_v1_matches": sum(x == y for x, y in zip(closed[15:30], a1[15:30])),
+            "later_rows_v2_matches": sum(x == y for x, y in zip(closed[15:30], a2[15:30])),
         }
     print(json.dumps(results, ensure_ascii=False, indent=2))
 
