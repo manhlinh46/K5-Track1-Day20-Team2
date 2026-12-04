@@ -1,6 +1,7 @@
 """Dựng work/dashboard/dashboard.html từ out/stage2.json + out/partB.json (+ out/partC.json nếu có).
 File HTML chỉ chứa số đã tổng hợp, không có chữ người học."""
-import json, os, html
+import csv, json, os, html
+from collections import Counter
 R = json.load(open("out/stage2.json", encoding="utf-8"))
 B = json.load(open("out/partB.json", encoding="utf-8"))
 Cp = json.load(open("out/partC.json", encoding="utf-8")) if os.path.exists("out/partC.json") else None
@@ -29,7 +30,7 @@ cards = [
   "Có hành vi học (video, chat, sổ) ở tuần lịch ngay sau tuần học đầu tiên. Mẫu số: người có tuần đầu ≤ 16/11", "Outcome",
   f"Nếu đếm theo phiên 02: {f1(r1['sess']/r1['base'])}"),
  ("Dùng trợ giảng AI (tự viết)", f1(ai["A_self"] / R["N2"]["A"]), f"{ai['A_self']} / {R['N2']['A']} người hoạt động · kể cả tin bấm nút: {f1(ai['A_any']/R['N2']['A'])}",
-  "Gửi ≥1 tin tự viết (KHÔNG tính tin do nút tự điền). Mẫu số: người hoạt động 07/10–30/11", "Output", ""),
+  "Gửi ≥1 tin tự viết. Bỏ mẫu do nút sinh, giữ tin cộc lốc trong bộ đếm Chặng 2. Mẫu số: người hoạt động 07/10–30/11", "Output", ""),
  ("Viết Sổ hiểu bài", f1(n4["writers"] / n4["active_post"]), f"{n4['writers']} / {n4['active_post']} người hoạt động từ 17/11 · mở sổ: {f1(n4['openers']/n4['active_post'])}",
   "Viết ≥1 ý chính trong sổ. Mẫu số: người hoạt động từ ngày ra mắt 17/11", "Outcome (gần)",
   f"Viết lại sau nhận xét: {n4['rewrite']} người"),
@@ -88,6 +89,30 @@ def bars(items, W=360, H=200, color=BLUE, ylab="", fmt=lambda v: f"{v:.0%}", vma
 def chart_length():
     it = [(k, a_ / b_, f"{k}: {a_}/{b_} cặp đã bấm phát xem hết") for k, (a_, b_) in B["H2"].items()]
     return bars(it, ylab="% xem hết (trong cặp đã bấm phát)")
+
+
+def chart_chat_depth():
+    label_file = "../3-labeling/labels.csv"
+    if not os.path.exists(label_file):
+        return ""
+    with open(label_file, encoding="utf-8-sig", newline="") as stream:
+        counts = Counter(row["nhan_A"] for row in csv.DictReader(stream))
+    total = sum(counts.values())
+    if not total:
+        return ""
+    labels = {
+        "coc_loc": "Cộc lốc", "ngoai_bai": "Ngoài bài", "bam_nut": "Bấm nút",
+        "dap_ngan": "Đáp ngắn", "tu_hoi": "Tự hỏi", "hoi_sau": "Hỏi sâu",
+        "neu_y_rieng": "Nêu ý riêng",
+    }
+    items = [(name, counts[code] / total, f"{name} · {counts[code]}/{total} tin")
+             for code, name in labels.items()]
+    ceiling = max(0.5, max(counts.values()) / total * 1.1)
+    return (
+        f'<div style="margin-top:10px"><h3>Mức chủ động trong {total} tin</h3>'
+        '<div class="q">Mẫu ngẫu nhiên sau lọc tài khoản · nhãn A từ EmbeddingGemma 2</div>'
+        f'{bars(items, W=555, H=170, color=AQUA, fmt=f1, vmax=ceiling)}</div>'
+    )
 
 # B2 · scatter AI
 def chart_ai():
@@ -168,7 +193,7 @@ h1{{font-size:22px;margin:0 0 4px}} h2{{font-size:17px;margin:28px 0 4px}} h3{{f
 <div class="panel" style="margin-top:12px"><h3>Trợ giảng AI · Người học hỏi lúc nào, ở đoạn nào của bài?</h3>
 <div class="two"><div><div class="q">Mỗi chấm là một tin. <span class="sw" style="background:{BLUE}"></span>tự viết <span class="sw" style="background:{ORANGE}"></span>bấm nút ({B['ai_msgs']['btn']}/{B['ai_msgs']['total']} tin = {f1(B['ai_msgs']['btn']/B['ai_msgs']['total'])})</div>{chart_ai()}</div>
 <div><div class="q">Giờ trong ngày (tin tự viết)</div>{chart_hours()}
-<p class="note"><b>Đọc:</b> tin tự viết dồn ở <b>ngày học 1</b> ({B['ai_by_day'].get('1',0)} tin) và ở <b>đầu video</b>: một phần tư số tin gửi trong 8 giây đầu, trung vị ở giây {B['ai_pos_self_quartiles'][1]:.0f}. Từ ngày học 10 trở đi gần như không ai hỏi. Giờ cao điểm 9h và 14h–15h. {B['ai_scatter_missing']} tin không có vị trí, không vẽ được. Cột video ở file 05 không nối được với mã video ở file 04, nên trục là giây, không phải %.</p></div></div></div>
+<p class="note"><b>Đọc:</b> tin tự viết dồn ở <b>ngày học 1</b> ({B['ai_by_day'].get('1',0)} tin) và ở <b>đầu video</b>: một phần tư số tin gửi trong 8 giây đầu, trung vị ở giây {B['ai_pos_self_quartiles'][1]:.0f}. Từ ngày học 10 trở đi gần như không ai hỏi. Giờ cao điểm 9h và 14h–15h. {B['ai_scatter_missing']} tin không có vị trí, không vẽ được. Cột video ở file 05 không nối được với mã video ở file 04, nên trục là giây, không phải %.</p></div></div>{chart_chat_depth()}</div>
 
 <div class="panel" style="margin-top:12px"><h3>Sổ hiểu bài · Từ 17/11, ai dùng, dùng tới đâu?</h3>
 <div class="two"><div><div class="q">Số người mỗi ngày: mở sổ, được Snoop nhận xét, nhờ nhận xét lần ≥2</div>{chart_notebook()}</div>
